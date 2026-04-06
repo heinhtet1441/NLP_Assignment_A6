@@ -1,0 +1,82 @@
+[
+  {
+    "question": "What is the Transformer architecture?",
+    "ground_truth_answer": "The Transformer is a neural network architecture based entirely on attention mechanisms, dispensing with recurrence and convolutions. It maps sequences of input tokens to sequences of output representations by stacking multiple layers of self-attention and feed-forward sub-layers."
+  },
+  {
+    "question": "What is self-attention in the context of the Transformer?",
+    "ground_truth_answer": "Self-attention is a mechanism that allows every token in a sequence to attend to all other tokens in the same sequence to compute a context-aware representation. For each token, a query vector is compared against key vectors of all other tokens to produce a weighted sum of value vectors."
+  },
+  {
+    "question": "What is a positional encoding in the Transformer?",
+    "ground_truth_answer": "Positional encodings are fixed or learned vectors added to token embeddings before they enter the Transformer. Because attention is order-agnostic, positional encodings inject information about the absolute or relative position of each token within the sequence."
+  },
+  {
+    "question": "What is multi-head attention?",
+    "ground_truth_answer": "Multi-head attention runs several attention operations in parallel, each with its own learned query, key, and value projection matrices. The outputs of all heads are concatenated and projected, allowing the model to attend to information from different representation subspaces simultaneously."
+  },
+  {
+    "question": "What is BERT?",
+    "ground_truth_answer": "BERT (Bidirectional Encoder Representations from Transformers) is a pre-trained encoder-only Transformer model trained with a Masked Language Modelling objective and a Next Sentence Prediction objective. It produces deep bidirectional contextual representations that can be fine-tuned for downstream NLP tasks."
+  },
+  {
+    "question": "How does scaled dot-product attention work?",
+    "ground_truth_answer": "Queries and keys are multiplied using a dot product, then scaled by the square root of the key dimension to prevent large dot products from pushing the softmax into low-gradient regions. The scaled scores are passed through a softmax to produce attention weights, which are used to compute a weighted sum of value vectors."
+  },
+  {
+    "question": "How does the Masked Language Model (MLM) pre-training objective work?",
+    "ground_truth_answer": "A random 15% of input tokens are selected; 80% are replaced with [MASK], 10% with a random token, and 10% kept unchanged. The model is then trained to predict the original identity of each masked token given the full bidirectional context."
+  },
+  {
+    "question": "How is layer normalisation used inside each Transformer sub-layer?",
+    "ground_truth_answer": "Each Transformer sub-layer is wrapped in a residual connection followed by layer normalisation. The input is added to the sub-layer output (residual), and then layer normalisation is applied to stabilise the distribution of activations and speed up training."
+  },
+  {
+    "question": "How does fine-tuning a pre-trained Transformer model work?",
+    "ground_truth_answer": "During fine-tuning, the pre-trained model weights are initialised and updated using a small labelled dataset for the target task. A task-specific classification head is added on top of the pre-trained encoder, and the whole network is trained end-to-end with a smaller learning rate than pre-training."
+  },
+  {
+    "question": "How does the feed-forward sub-layer in a Transformer block operate?",
+    "ground_truth_answer": "The position-wise feed-forward sub-layer applies two linear transformations with a non-linear activation (ReLU or GELU) in between, independently at each token position. It operates in a higher-dimensional intermediate space (typically 4x model dimension) before projecting back down."
+  },
+  {
+    "question": "What is the difference between an encoder-only and a decoder-only Transformer?",
+    "ground_truth_answer": "Encoder-only models like BERT use bidirectional self-attention, making them suitable for classification tasks. Decoder-only models use causal self-attention where each token only attends to preceding tokens, making them suitable for left-to-right text generation."
+  },
+  {
+    "question": "How does the Transformer differ from an RNN in handling long-range dependencies?",
+    "ground_truth_answer": "RNNs process tokens sequentially, requiring information about distant tokens to propagate through many steps, risking vanishing gradients. The Transformer uses direct attention between every pair of tokens regardless of distance, capturing long-range dependencies in a constant number of operations."
+  },
+  {
+    "question": "What is the difference between pre-training and fine-tuning?",
+    "ground_truth_answer": "Pre-training involves self-supervised learning on a large unlabelled corpus to learn general linguistic representations. Fine-tuning subsequently adapts those representations to a specific labelled task, typically requiring far fewer examples and less compute."
+  },
+  {
+    "question": "How does additive attention differ from dot-product attention?",
+    "ground_truth_answer": "Additive attention uses a small learnable feed-forward network to compute a compatibility score between query and key by concatenating them. Dot-product attention computes the score as a simple dot product, which is more computationally efficient and is the form used in the Transformer."
+  },
+  {
+    "question": "How does BERT differ from GPT in architecture and training objective?",
+    "ground_truth_answer": "BERT is an encoder-only model trained bidirectionally with a Masked Language Modelling objective, producing contextual representations of the whole input. GPT is a decoder-only autoregressive model trained to predict the next token from left to right, making it suited for generative tasks."
+  },
+  {
+    "question": "Why is the residual connection important in deep Transformer networks?",
+    "ground_truth_answer": "Residual connections allow gradients to flow directly through the network during backpropagation, mitigating the vanishing gradient problem that makes very deep networks hard to train. They also allow lower layers to pass useful representations unchanged to higher layers."
+  },
+  {
+    "question": "Why is subword tokenisation such as BPE used in Transformers?",
+    "ground_truth_answer": "Subword tokenisation balances vocabulary size against out-of-vocabulary coverage. Rare or unknown words are broken into smaller known subword units so the model can process any word without an unlimited vocabulary. BPE iteratively merges the most frequent symbol pairs."
+  },
+  {
+    "question": "Why does scaling the dot product by the square root of the key dimension matter?",
+    "ground_truth_answer": "Without scaling, large dot products push the softmax into regions with very small gradients, making training slow or unstable. Dividing by the square root of the key dimension keeps the dot products in a range where the softmax gradient remains healthy."
+  },
+  {
+    "question": "What practical advantage does the [CLS] token provide in BERT-based classification?",
+    "ground_truth_answer": "The [CLS] token is prepended to every input and its final hidden state serves as an aggregate sequence representation that attends to all other tokens bidirectionally. A classification head on this vector makes it straightforward to train sentence-level classifiers without pooling."
+  },
+  {
+    "question": "What is the significance of attention masks in Transformer training?",
+    "ground_truth_answer": "Attention masks prevent the model from attending to padding tokens, ensuring padded positions do not influence learned representations. In autoregressive models, causal masks also enforce that each token only attends to positions at or before its own position, preserving the left-to-right generation constraint."
+  }
+]

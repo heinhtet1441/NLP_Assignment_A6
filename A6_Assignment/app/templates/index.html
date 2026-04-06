@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chapter {{ chapter_number }} RAG Chatbot</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column}
+    header{background:linear-gradient(135deg,#1e3a5f,#0e7490);padding:16px 28px;display:flex;align-items:center;gap:14px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+    header h1{font-size:1.2rem;font-weight:700}
+    .badge{background:rgba(255,255,255,.15);border-radius:20px;padding:3px 12px;font-size:.75rem;font-weight:600}
+    main{flex:1;display:grid;grid-template-columns:1fr 340px;max-height:calc(100vh - 60px)}
+    .chat-panel{display:flex;flex-direction:column;border-right:1px solid #1e293b}
+    #messages{flex:1;overflow-y:auto;padding:20px 24px;display:flex;flex-direction:column;gap:14px}
+    .msg{max-width:78%;padding:11px 15px;border-radius:12px;line-height:1.55;font-size:.92rem}
+    .msg.user{background:#1d4ed8;align-self:flex-end;border-bottom-right-radius:4px}
+    .msg.bot{background:#1e293b;align-self:flex-start;border-bottom-left-radius:4px}
+    .msg.error{background:#7f1d1d;align-self:flex-start}
+    .input-bar{display:flex;gap:10px;padding:14px 24px;border-top:1px solid #1e293b;background:#0f172a}
+    #q{flex:1;background:#1e293b;border:1px solid #334155;border-radius:8px;padding:9px 13px;color:#e2e8f0;font-size:.93rem;outline:none;transition:border-color .2s}
+    #q:focus{border-color:#0ea5e9}
+    #btn{background:#0ea5e9;border:none;border-radius:8px;padding:9px 20px;color:#fff;font-weight:600;cursor:pointer;transition:background .2s}
+    #btn:hover{background:#0284c7}
+    #btn:disabled{background:#334155;cursor:not-allowed}
+    .sources-panel{background:#0b1628;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:12px}
+    .sources-panel h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.8px;color:#64748b;padding-bottom:8px;border-bottom:1px solid #1e293b}
+    .card{background:#1e293b;border-radius:8px;padding:11px 13px;border-left:3px solid #0ea5e9;font-size:.81rem;line-height:1.5}
+    .c-hdr{display:flex;justify-content:space-between;margin-bottom:5px}
+    .c-id{font-weight:700;color:#38bdf8}.c-sc{color:#64748b;font-size:.74rem}
+    .c-ctx{color:#94a3b8;margin-bottom:5px;font-style:italic}
+    .c-pre{color:#cbd5e1}
+    .empty{color:#475569;font-size:.84rem;text-align:center;padding-top:36px}
+    .spin{width:16px;height:16px;border:2px solid #334155;border-top-color:#0ea5e9;border-radius:50%;animation:sp .7s linear infinite;display:inline-block;vertical-align:middle;margin-right:7px}
+    @keyframes sp{to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+<header>
+  <h1>📚 Chapter {{ chapter_number }} Q&amp;A Chatbot</h1>
+  <span class="badge">{{ retrieval_mode }}</span>
+  <span class="badge">{{ model_name }}</span>
+</header>
+<main>
+  <section class="chat-panel">
+    <div id="messages">
+      <div class="msg bot">
+        👋 Hello! Ask me anything about <strong>Chapter {{ chapter_number }}</strong>.
+        Using <em>{{ retrieval_mode }}</em>.
+      </div>
+    </div>
+    <div class="input-bar">
+      <input id="q" type="text" placeholder="Ask a question about Chapter {{ chapter_number }}…" autocomplete="off"/>
+      <button id="btn" onclick="send()">Send</button>
+    </div>
+  </section>
+  <aside class="sources-panel">
+    <h2>Retrieved Sources</h2>
+    <div id="src"><p class="empty">Sources appear here after each answer.</p></div>
+  </aside>
+</main>
+<script>
+  const qi=document.getElementById("q"),btn=document.getElementById("btn"),
+        msgs=document.getElementById("messages"),src=document.getElementById("src");
+  qi.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send();}});
+  function addMsg(t,role){const d=document.createElement("div");d.className="msg "+role;d.textContent=t;msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;}
+  function renderSrc(s){
+    if(!s||!s.length){src.innerHTML='<p class="empty">No sources.</p>';return;}
+    src.innerHTML="";
+    s.forEach(c=>{const d=document.createElement("div");d.className="card";
+      d.innerHTML=`<div class="c-hdr"><span class="c-id">Chunk ${c.chunk_id}</span><span class="c-sc">score: ${c.score}</span></div>
+      ${c.context?`<div class="c-ctx">${c.context}</div>`:""}
+      <div class="c-pre">${c.preview}</div>`;src.appendChild(d);});
+  }
+  async function send(){
+    const q=qi.value.trim();if(!q)return;
+    qi.value="";btn.disabled=true;addMsg(q,"user");
+    const t=addMsg("","bot");t.innerHTML='<span class="spin"></span>Thinking…';
+    try{
+      const r=await fetch("/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})});
+      const d=await r.json();
+      if(d.error){t.className="msg error";t.textContent="⚠ "+d.error;src.innerHTML='<p class="empty">Error.</p>';}
+      else{t.textContent=d.answer;renderSrc(d.sources);}
+    }catch(e){t.className="msg error";t.textContent="⚠ Network error.";}
+    finally{btn.disabled=false;qi.focus();}
+  }
+</script>
+</body>
+</html>
